@@ -1,44 +1,92 @@
 import styles from './Food.module.css';
 import { saveActivity, saveComplaint } from '../modules/storage.js';
-import { useState } from 'react';
+import { memo, useState, useMemo, useCallback } from 'react';
 import useRajpuraRestaurants from '../hooks/restaurants.js';
 import useRestaurantMenu from '../hooks/restaurantMenu.js';
+import useDebounce from '../hooks/useDebounce.js';
 import FormField from '../components/FormField.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import { useToast } from '../context/ToastContext.jsx';
+
+// Memoized restaurant list item
+const RestaurantItem = memo(function RestaurantItem({ restaurant }) {
+  return (
+    <li className={styles.hotRestaurantItem} key={restaurant.id}>
+      <h3
+        className={styles.restaurantName}
+        tabIndex={0}
+        aria-describedby={`${restaurant.id}-maps-tooltip`}
+      >
+        {restaurant.name}
+        <span
+          className={styles.restaurantTooltip}
+          id={`${restaurant.id}-maps-tooltip`}
+          role="tooltip"
+        >
+          Maps functionality coming soon
+        </span>
+      </h3>
+    </li>
+  );
+});
 
 export default function Food() {
+  const { success, error: toastError } = useToast();
   const [selectedMenuRestaurant, setSelectedMenuRestaurant] = useState('');
   const [reviewRestaurant, setReviewRestaurant] = useState('');
   const [rating, setRating] = useState('⭐');
   const [review, setReview] = useState('');
-  const [reviewResult, setReviewResult] = useState('');
   const [issueRestaurant, setIssueRestaurant] = useState('');
   const [complaint, setComplaint] = useState('');
-  const [complaintResult, setComplaintResult] = useState('');
-  const { restaurants, error, loading } = useRajpuraRestaurants();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('name-asc');
+
+  const { restaurants, createFilteredRestaurants } = useRajpuraRestaurants();
+
+  // Debounce search input (300ms)
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
+  // Apply filters and sorting via hook utility
+  const filteredRestaurants = useMemo(
+    () => createFilteredRestaurants(debouncedSearch, sortBy),
+    [createFilteredRestaurants, debouncedSearch, sortBy]
+  );
+
+  const namedRestaurants = useMemo(
+    () => filteredRestaurants.filter((r) => r.name !== 'Unnamed restaurant'),
+    [filteredRestaurants]
+  );
+
   const menu = useRestaurantMenu(selectedMenuRestaurant);
-  const namedRestaurants =
-    restaurants?.filter((restaurant) => restaurant.name !== 'Unnamed restaurant') ?? [];
 
-  function submitReview(event) {
-    event.preventDefault();
-    saveActivity(
-      'Food Review',
-      `${reviewRestaurant.trim()}: ${rating} - ${review.trim()}`,
-      'review',
-    );
-    setReviewResult(`Thanks! Your review for ${reviewRestaurant.trim()} has been submitted.`);
-    setReviewRestaurant('');
-    setRating('⭐');
-    setReview('');
-  }
+  // Stable handlers
+  const handleSearch = useCallback((e) => setSearchQuery(e.target.value), []);
+  const handleSort = useCallback((e) => setSortBy(e.target.value), []);
 
-  function sendComplaint(event) {
+  const submitReview = useCallback(async (event) => {
     event.preventDefault();
-    saveComplaint('Food', `${issueRestaurant.trim()}: ${complaint.trim()}`);
-    setComplaintResult(`Your issue about ${issueRestaurant.trim()} has been registered.`);
-    setIssueRestaurant('');
-    setComplaint('');
-  }
+    try {
+      await saveActivity('Food Review', `${reviewRestaurant.trim()}: ${rating} - ${review.trim()}`, 'review');
+      success(`Review for ${reviewRestaurant.trim()} submitted!`);
+      setReviewRestaurant('');
+      setRating('⭐');
+      setReview('');
+    } catch {
+      toastError('Failed to submit review. Please try again.');
+    }
+  }, [reviewRestaurant, rating, review, success, toastError]);
+
+  const sendComplaint = useCallback(async (event) => {
+    event.preventDefault();
+    try {
+      await saveComplaint('Food', `${issueRestaurant.trim()}: ${complaint.trim()}`);
+      success(`Issue about ${issueRestaurant.trim()} registered.`);
+      setIssueRestaurant('');
+      setComplaint('');
+    } catch {
+      toastError('Failed to register complaint. Please try again.');
+    }
+  }, [issueRestaurant, complaint, success, toastError]);
 
   return (
     <>
@@ -106,40 +154,39 @@ export default function Food() {
           </div>
 
           <div className={styles.card}>
-            <h2>Restaurants near you</h2>
+            <div className={styles.restaurantHeader}>
+              <h2>Restaurants near you</h2>
+              <div className={styles.restaurantControls}>
+                <FormField
+                  id="restaurantSearch"
+                  label="Search restaurants"
+                  type="search"
+                  placeholder="Search by name or cuisine..."
+                  value={searchQuery}
+                  onChange={handleSearch}
+                  className={styles.searchInput}
+                />
+                <FormField
+                  id="restaurantSort"
+                  label="Sort by"
+                  as="select"
+                  value={sortBy}
+                  onChange={handleSort}
+                  className={styles.sortSelect}
+                >
+                  <option value="name-asc">Name A–Z</option>
+                  <option value="name-desc">Name Z–A</option>
+                  <option value="cuisine">Cuisine</option>
+                </FormField>
+              </div>
+            </div>
             <p className={styles.hotStatus}>
-              Showing mapped Rajpura restaurants and custom suggestions.
+              Showing suggested restaurants for Rajpura.
             </p>
-            {error && (
-              <p className={styles.hotError} role="alert">
-                Restaurant search failed: {error}
-              </p>
-            )}
-            {!loading && restaurants?.length === 0 && (
-              <p className={styles.hotStatus}>No restaurant listings found in Rajpura.</p>
-            )}
-            {!loading && restaurants?.length > 0 && namedRestaurants.length === 0 && (
-              <p className={styles.hotStatus}>No named restaurants were found in Rajpura.</p>
-            )}
             {namedRestaurants.length > 0 && (
               <ol className={styles.hotRestaurantList}>
                 {namedRestaurants.map((restaurant) => (
-                  <li className={styles.hotRestaurantItem} key={restaurant.id}>
-                    <h3
-                      className={styles.restaurantName}
-                      tabIndex={0}
-                      aria-describedby={`${restaurant.id}-maps-tooltip`}
-                    >
-                      {restaurant.name}
-                      <span
-                        className={styles.restaurantTooltip}
-                        id={`${restaurant.id}-maps-tooltip`}
-                        role="tooltip"
-                      >
-                        Maps functionality coming soon
-                      </span>
-                    </h3>
-                  </li>
+                  <RestaurantItem key={restaurant.id} restaurant={restaurant} />
                 ))}
               </ol>
             )}
@@ -191,9 +238,6 @@ export default function Food() {
                 Submit Review
               </button>
             </form>
-            <div id="reviewResult" className={styles.result} role="status">
-              {reviewResult}
-            </div>
           </div>
 
           <div className={styles.card}>
@@ -227,34 +271,55 @@ export default function Food() {
                 Submit Complaint
               </button>
             </form>
-            <div id="complaintResult" className={styles.result} role="status">
-              {complaintResult}
-            </div>
           </div>
           <div className={`${styles.card} ${styles.menuCard}`}>
-            <h2 className={styles.menuHeading}>
-              Fetch Menu For
-              <select
-                className={styles.menuSelect}
-                aria-label="Restaurant menu"
-                value={selectedMenuRestaurant}
-                onChange={(event) => setSelectedMenuRestaurant(event.target.value)}
-              >
-                <option value="">Restaurant</option>
-                {restaurants?.map((restaurant) => (
-                  <option key={restaurant.id} value={restaurant.name}>
-                    {restaurant.name}
-                  </option>
-                ))}
-              </select>
-            </h2>
-            {menu.length > 0 && (
-              <ul className={styles.menuList}>
-                {menu.map((item, index) => (
-                  <li key={`${selectedMenuRestaurant}-${index}`}>{item}</li>
-                ))}
-              </ul>
-            )}
+            <div className={styles.menuSection}>
+              <div className={styles.menuHeader}>
+                <h2>🍽️ Restaurant Menu</h2>
+                <FormField
+                  id="menuRestaurantSelect"
+                  label="Select Restaurant"
+                  as="select"
+                  value={selectedMenuRestaurant}
+                  onChange={(event) => setSelectedMenuRestaurant(event.target.value)}
+                  className={styles.menuSelect}
+                >
+                  <option value="">Choose a restaurant...</option>
+                  {restaurants?.map((restaurant) => (
+                    <option key={restaurant.id} value={restaurant.name}>
+                      {restaurant.name} — {restaurant.cuisine}
+                    </option>
+                  ))}
+                </FormField>
+              </div>
+
+              {selectedMenuRestaurant && menu.length > 0 && (
+                <div className={styles.menuGrid}>
+                  {menu.map((item, index) => (
+                    <article key={`${selectedMenuRestaurant}-${index}`} className={styles.menuItem}>
+                      <div className={styles.menuItemContent}>
+                        <span className={styles.menuItemNumber}>{index + 1}</span>
+                        <h3 className={styles.menuItemName}>{item}</h3>
+                      </div>
+                      <span className={styles.menuItemBadge}>Available</span>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {selectedMenuRestaurant && menu.length === 0 && (
+                <EmptyState message="No menu items available for this restaurant." icon="🍽️" />
+              )}
+
+              {!selectedMenuRestaurant && (
+                <div className={styles.menuPlaceholder}>
+                  <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                  </svg>
+                  <p>Select a restaurant to view its menu</p>
+                </div>
+              )}
+            </div>
           </div>
           <datalist id="nearby-restaurants">
             {restaurants

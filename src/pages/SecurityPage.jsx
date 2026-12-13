@@ -1,31 +1,57 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import styles from './Security.module.css';
-import { saveActivity } from '../modules/storage.js';
-import { getCurrentUser, canAccess } from '../modules/auth.js';
+import { saveActivity, setPanicAlert, getPanicAlert } from '../modules/storage.js';
+import { getCurrentUserSync, canAccess } from '../modules/auth.js';
 import { panicModeSet } from '../store/citySlice.js';
 import FormField from '../components/FormField.jsx';
+import useSafetyIndex from '../hooks/safetyIndex.js';
+import Spinner from '../components/Spinner.jsx';
+import ErrorMessage from '../components/ErrorMessage.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 export default function Security() {
-  const user = getCurrentUser();
-  const canControlPanic = canAccess(user, ['mayor', 'police']);
-  const canPublishReports = canAccess(user, ['mayor', 'police', 'citizen']);
+  const user = getCurrentUserSync();
+  const canControlPanic = canAccess(user, ['MAYOR', 'POLICE', 'mayor', 'police']);
+  const canPublishReports = canAccess(user, ['MAYOR', 'POLICE', 'mayor', 'police']);
   const dispatch = useDispatch();
   const panicActive = useSelector((state) => state.city.panicActive);
+  const { success, error: toastError } = useToast();
+
   const [firName, setFirName] = useState('');
   const [crime, setCrime] = useState('Theft');
   const [details, setDetails] = useState('');
-  const [firResult, setFirResult] = useState('');
+  const [firLoading, setFirLoading] = useState(false);
   const [bribeText, setBribeText] = useState('');
-  const [bribeResult, setBribeResult] = useState('');
+  const [bribeLoading, setBribeLoading] = useState(false);
 
-  function submitFIR(event) {
+  const { data: safetyIndex, loading: safetyLoading, error: safetyError, retry: safetyRetry } = useSafetyIndex();
+
+  // Load panic mode on mount
+  useEffect(() => {
+    getPanicAlert().then(active => {
+      dispatch(panicModeSet(active));
+    });
+  }, [dispatch]);
+
+  async function submitFIR(event) {
     event.preventDefault();
-    saveActivity('FIR Report', `${firName} | ${crime} | ${details}`, 'complaint');
-    setFirResult(`FIR submitted successfully for ${firName}`);
-    setFirName('');
-    setDetails('');
+    setFirLoading(true);
+    try {
+      const text = `${firName} | ${crime} | ${details}`;
+      const result = await saveActivity('FIR Report', text, 'complaint');
+      if (result.success) {
+        success(`FIR submitted for ${firName} (ID: ${result.submissionId})`);
+        setFirName('');
+        setDetails('');
+      } else {
+        toastError(`Error: ${result.error}`);
+      }
+    } catch {
+      toastError('Failed to submit FIR.');
+    }
+    setFirLoading(false);
   }
 
   const alerts = [
@@ -38,31 +64,49 @@ export default function Security() {
     'Online scam warning issued for fake banking links.',
   ];
 
-  function checkBribe(event) {
+  async function checkBribe(event) {
     event.preventDefault();
-    const text = bribeText.toLowerCase();
-    saveActivity('Anti-Bribery Report', bribeText, 'complaint');
-    if (text.includes('bribe')) {
-      setBribeResult('Anti-corruption department has received your report.');
-    } else {
-      setBribeResult('Report submitted for review.');
+    setBribeLoading(true);
+    try {
+      const result = await saveActivity('Anti-Bribery Report', bribeText, 'complaint');
+      if (result.success) {
+        const text = bribeText.toLowerCase();
+        if (text.includes('bribe')) {
+          success('Anti-corruption department has received your report.');
+        } else {
+          success('Report submitted for review.');
+        }
+        setBribeText('');
+      } else {
+        toastError(`Error: ${result.error}`);
+      }
+    } catch {
+      toastError('Failed to submit report.');
     }
-    setBribeText('');
+    setBribeLoading(false);
   }
 
-  function panicMode() {
+  async function panicMode() {
     if (!canControlPanic) {
-      alert('Only authorized personnel can perform this action.');
+      toastError('Only authorized personnel can perform this action.');
       return;
     }
     const nextState = !panicActive;
-    dispatch(panicModeSet(nextState));
 
-    if (nextState) {
-      alert('🚨 Emergency Panic Mode Activated!\nNearest police units have been alerted.');
-    } else {
-      document.body.style.background = '';
-      alert('Emergency Panic Mode Deactivated.');
+    try {
+      const result = await setPanicAlert(nextState);
+      if (result.success) {
+        if (nextState) {
+          success('🚨 Emergency Panic Mode Activated! Nearest police units alerted.');
+        } else {
+          success('Emergency Panic Mode Deactivated.');
+          document.body.style.background = '';
+        }
+      } else {
+        toastError(`Error: ${result.error}`);
+      }
+    } catch {
+      toastError('Failed to toggle panic mode.');
     }
   }
 
@@ -165,13 +209,10 @@ export default function Security() {
                 maxLength={1000}
                 required
               />
-              <button className={styles.button} type="submit">
-                Submit FIR
+              <button className={styles.button} type="submit" disabled={firLoading}>
+                {firLoading ? 'Submitting...' : 'Submit FIR'}
               </button>
             </form>
-            <div id="firResult" className={styles.result} role="status">
-              {firResult}
-            </div>
           </div>
         )}
 
@@ -235,13 +276,10 @@ export default function Security() {
                 className={styles.input}
                 required
               />
-              <button className={styles.button} type="submit">
-                Submit Report
+              <button className={styles.button} type="submit" disabled={bribeLoading}>
+                {bribeLoading ? 'Submitting...' : 'Submit Report'}
               </button>
             </form>
-            <div id="bribeResult" className={styles.result} role="status">
-              {bribeResult}
-            </div>
           </div>
         )}
 
@@ -258,13 +296,17 @@ export default function Security() {
             efficiency.
           </p>
 
-          <div className={styles.result}>Safety Index: 94% Secure</div>
+          {safetyLoading && <Spinner variant="stat" />}
+          {safetyError && <ErrorMessage message={`Failed to load safety index: ${safetyError}`} onRetry={safetyRetry} />}
+          {safetyIndex && (
+            <div className={styles.result}>
+              Safety Index: {safetyIndex.safetyScore}% {safetyIndex.status}
+            </div>
+          )}
 
-          <button className={styles.panic} onClick={panicMode}>
+          <button className={styles.panic} onClick={panicMode} disabled={!canControlPanic}>
             {panicActive ? '🟢 TURN OFF EMERGENCY PANIC MODE' : '🚨 ACTIVATE EMERGENCY PANIC MODE'}
           </button>
-
-          <div id="panicResult" className={styles.result}></div>
         </div>
       </div>
     </div>

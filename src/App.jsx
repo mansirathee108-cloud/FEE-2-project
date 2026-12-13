@@ -5,11 +5,13 @@ import Header from '/src/modules/Header.jsx';
 import Sidebar from './modules/Sidebar.jsx';
 import Footer from './modules/Footer.jsx';
 import './App.css';
-import { getCurrentUser, login, logout } from './modules/auth.js';
+import { getCurrentUserSync, login, logout } from './modules/auth.js';
 import { resolveLocation } from './store/locationSlice.js';
 import { WeatherProvider } from './context/WeatherContext.jsx';
+import { ToastProvider, useToast } from './context/ToastContext.jsx';
 import FormField from './components/FormField.jsx';
 import { validateForm } from './api/validator.js';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 const Main = lazy(() => import('./pages/MainPage.jsx'));
 const Health = lazy(() => import('./pages/HealthPage.jsx'));
@@ -18,9 +20,9 @@ const Education = lazy(() => import('./pages/EducationPage.jsx'));
 const Security = lazy(() => import('./pages/SecurityPage.jsx'));
 const Tourism = lazy(() => import('./pages/TourismPage.jsx'));
 const Jobs = lazy(() => import('./pages/Jobs.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 function Login({ onLogin }) {
-  const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -34,7 +36,7 @@ function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const result = await validateForm({ email, username, password });
+      const result = await validateForm({ username, password });
 
       if (!result.success) {
         // Collect field-specific errors
@@ -54,7 +56,7 @@ function Login({ onLogin }) {
         return;
       }
       onLogin(user);
-    } catch (err) {
+    } catch {
       setError('Validation service unavailable. Please try again.');
     } finally {
       setLoading(false);
@@ -66,17 +68,6 @@ function Login({ onLogin }) {
       <h1>Oakridge Smart City</h1>
       <p>Sign in to access city services.</p>
       <form onSubmit={submit} style={{ display: 'grid', gap: '12px' }}>
-        <FormField
-          id="login-email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          placeholder="Email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          error={fieldErrors.email}
-        />
         <FormField
           id="login-username"
           label="Username"
@@ -109,14 +100,14 @@ function Login({ onLogin }) {
 }
 
 function App() {
-  const [user, setUser] = useState(getCurrentUser);
+  const [user, setUser] = useState(() => getCurrentUserSync());
 
   if (!user) {
     return <Login onLogin={setUser} />;
   }
 
   return (
-    <>
+    <ToastProvider>
       <BrowserRouter>
         <PageLayout
           user={user}
@@ -126,7 +117,7 @@ function App() {
           }}
         />
       </BrowserRouter>
-    </>
+    </ToastProvider>
   );
 }
 
@@ -134,6 +125,7 @@ function PageLayout({ user, onLogout }) {
   const { pathname } = useLocation();
   const dispatch = useDispatch();
   const locationStatus = useSelector((state) => state.location.status);
+  const { success } = useToast();
 
   useEffect(() => {
     if (locationStatus === 'idle') dispatch(resolveLocation());
@@ -159,21 +151,29 @@ function PageLayout({ user, onLogout }) {
     };
   }, [pathname]);
 
+  const handleLogout = () => {
+    onLogout();
+    success('Logged out successfully');
+  };
+
   return (
     <WeatherProvider>
       <>
-        <Header user={user} onLogout={onLogout} />
-        <Suspense fallback={<main aria-busy="true" className="route-loading" />}>
-          <Routes>
-            <Route path="*" element={<Main />} />
-            <Route path="/health" element={<Health />} />
-            <Route path="/food" element={<Food />} />
-            <Route path="/education" element={<Education />} />
-            <Route path="/tourism" element={<Tourism />} />
-            <Route path="/security" element={<Security />} />
-            <Route path="/jobs" element={<Jobs />} />
-          </Routes>
-        </Suspense>
+        <Header user={user} onLogout={handleLogout} />
+        <ErrorBoundary>
+          <Suspense fallback={<main aria-busy="true" className="route-loading" />}>
+            <Routes>
+              <Route path="/" element={<Main />} />
+              <Route path="/health" element={<Health />} />
+              <Route path="/food" element={<Food />} />
+              <Route path="/education" element={<Education />} />
+              <Route path="/tourism" element={<Tourism />} />
+              <Route path="/security" element={<Security />} />
+              <Route path="/jobs" element={<Jobs />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
         <Footer />
         <Sidebar />
       </>

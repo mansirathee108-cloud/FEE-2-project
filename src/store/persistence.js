@@ -6,15 +6,19 @@ export function loadCityData() {
     return {
       submissions: Array.isArray(stored.submissions) ? stored.submissions : [],
       panicActive: Boolean(stored.panicActive),
+      loaded: Boolean(stored.loaded),
+      loading: false,
     };
   } catch {
-    return { submissions: [], panicActive: false };
+    return { submissions: [], panicActive: false, loaded: false, loading: false };
   }
 }
 
 export function persistCityData(cityData) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cityData));
+    // Don't persist loading state
+    const { loading: _loading, ...dataToPersist } = cityData;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToPersist));
   } catch {
     // Keep the in-memory Redux state usable when browser storage is unavailable.
   }

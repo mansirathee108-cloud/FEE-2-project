@@ -2,37 +2,45 @@ import styles from './Tourism.module.css';
 import { saveActivity } from '../modules/storage.js';
 import { useState } from 'react';
 import FormField from '../components/FormField.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 export default function Tourism() {
+  const { success, error: toastError, info } = useToast();
   const [people, setPeople] = useState('');
   const [days, setDays] = useState('');
   const [stay, setStay] = useState('5000');
-  const [tripResult, setTripResult] = useState('');
   const [rating, setRating] = useState('⭐');
   const [review, setReview] = useState('');
-  const [reviewResult, setReviewResult] = useState('');
   const [touristName, setTouristName] = useState('');
   const [country, setCountry] = useState('India');
-  const [visaResult, setVisaResult] = useState('');
 
   function calculateTrip(event) {
     event.preventDefault();
-    setTripResult(`Estimated Trip Cost: ₹${Number(people) * Number(days) * Number(stay)}`);
+    const cost = Number(people) * Number(days) * Number(stay);
+    info(`Estimated Trip Cost: ₹${cost.toLocaleString('en-IN')}`);
   }
 
-  function submitReview(event) {
+  async function submitReview(event) {
     event.preventDefault();
-    saveActivity('Tourism Review', `${rating} | ${review.trim()}`, 'review');
-    setReviewResult('Thank you for your review!');
-    setReview('');
-    setRating('⭐');
+    try {
+      await saveActivity('Tourism Review', `${rating} | ${review.trim()}`, 'review');
+      success('Thank you for your review!');
+      setReview('');
+      setRating('⭐');
+    } catch {
+      toastError('Failed to submit review.');
+    }
   }
 
-  function visaCheck(event) {
+  async function visaCheck(event) {
     event.preventDefault();
-    saveActivity('Visa Approval', `${touristName.trim()} from ${country}`, 'visa');
-    setVisaResult(`Visa request recorded for ${touristName.trim()} from ${country}.`);
-    setTouristName('');
+    try {
+      await saveActivity('Visa Approval', `${touristName.trim()} from ${country}`, 'visa');
+      success(`Visa request recorded for ${touristName.trim()} from ${country}.`);
+      setTouristName('');
+    } catch {
+      toastError('Failed to record visa request.');
+    }
   }
   return (
     <div className={styles.tourismPage}>
@@ -130,9 +138,6 @@ export default function Tourism() {
               Calculate Trip Cost
             </button>
           </form>
-          <div id="tripResult" className={styles.result} role="status">
-            {tripResult}
-          </div>
         </div>
 
         <div className={styles.card}>
@@ -183,9 +188,6 @@ export default function Tourism() {
               Submit Review
             </button>
           </form>
-          <div id="reviewResult" className={styles.result} role="status">
-            {reviewResult}
-          </div>
         </div>
 
         <div className={styles.card}>
@@ -221,9 +223,6 @@ export default function Tourism() {
               Check Visa Status
             </button>
           </form>
-          <div id="visaResult" className={styles.result} role="status">
-            {visaResult}
-          </div>
         </div>
       </div>
     </div>

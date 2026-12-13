@@ -1,39 +1,19 @@
-// API service for form validation backend
-const API_BASE = 'http://localhost:8081/api';
+/**
+ * Client-side form validation (no backend required)
+ * Provides validation for login and other forms
+ */
 
-export async function validateForm({ email, username, password }) {
-  try {
-    const response = await fetch(`${API_BASE}/validate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, username, password }),
-    });
+/**
+ * Validate login form (username + password)
+ * Returns { success: boolean, results: [{ field, valid, message }] }
+ */
+export async function validateForm({ username, password }) {
+  // Simulate async validation for consistent API
+  await new Promise(resolve => setTimeout(resolve, 100));
 
-    if (!response.ok) {
-      throw new Error(`Server error: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    // Fallback for demo if backend is unavailable
-    console.warn('Backend unavailable, using client-side validation:', error.message);
-    return clientSideValidation({ email, username, password });
-  }
-}
-
-// Client-side fallback validation (same logic as backend)
-function clientSideValidation({ email, username, password }) {
   const results = [];
 
-  // Email format
-  const emailValid = email && email.includes('@') && email.includes('.');
-  results.push({
-    field: 'email',
-    valid: emailValid,
-    message: emailValid ? 'Email: OK' : 'Email: Invalid format',
-  });
-
-  // Username length
+  // Username validation
   const usernameValid = username && username.length >= 3;
   results.push({
     field: 'username',
@@ -41,7 +21,7 @@ function clientSideValidation({ email, username, password }) {
     message: usernameValid ? 'Username: OK' : 'Username: Too short (min 3 chars)',
   });
 
-  // Password strength
+  // Password validation
   let hasUpper = false, hasLower = false, hasDigit = false;
   if (password) {
     for (const c of password) {
@@ -61,11 +41,43 @@ function clientSideValidation({ email, username, password }) {
   return { success, results };
 }
 
-export async function checkHealth() {
-  try {
-    const response = await fetch(`${API_BASE}/health`);
-    return response.ok;
-  } catch {
-    return false;
+/**
+ * Validate a generic form field
+ */
+export function validateField(field, value, rules = {}) {
+  const errors = [];
+
+  if (rules.required && (!value || !value.trim())) {
+    errors.push(`${field} is required`);
   }
+
+  if (rules.minLength && value && value.length < rules.minLength) {
+    errors.push(`${field} must be at least ${rules.minLength} characters`);
+  }
+
+  if (rules.maxLength && value && value.length > rules.maxLength) {
+    errors.push(`${field} must be no more than ${rules.maxLength} characters`);
+  }
+
+  if (rules.pattern && value && !rules.pattern.test(value)) {
+    errors.push(`${field} format is invalid`);
+  }
+
+  return {
+    field,
+    valid: errors.length === 0,
+    message: errors.length === 0 ? `${field}: OK` : errors.join(', '),
+  };
+}
+
+/**
+ * Validate multiple fields at once
+ */
+export function validateFields(fields) {
+  const results = Object.entries(fields).map(([field, { value, rules }]) =>
+    validateField(field, value, rules)
+  );
+
+  const success = results.every(r => r.valid);
+  return { success, results };
 }

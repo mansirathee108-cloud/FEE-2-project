@@ -1,0 +1,68 @@
+- generic [ref=f2e2]:
+  - banner [ref=f2e3]:
+    - navigation [ref=f2e5]:
+      - link [ref=f2e6] [cursor=pointer]:
+        - /url: /
+        - img "Logo" [ref=f2e7]
+        - heading "Oakridge Smart City" [level=1] [ref=f2e8]
+      - generic [ref=f2e9]:
+        - link "Home" [ref=f2e10] [cursor=pointer]:
+          - /url: /
+        - generic [ref=f2e11]: Departments
+        - link "Contact" [ref=f2e12] [cursor=pointer]:
+          - /url: "#contact"
+      - generic [ref=f2e13]:
+        - generic [ref=f2e14]: mayor
+        - button "Log out" [ref=f2e15] [cursor=pointer]
+      - generic [ref=f2e16]:
+        - paragraph [ref=f2e17]: Thursday, December 10, 2026
+        - heading "03:56:32 PM" [level=2] [ref=f2e18]
+        - paragraph [ref=f2e19]:
+          - generic [ref=f2e20]: ...
+  - main
+  - contentinfo [ref=f2e21]:
+    - generic [ref=f2e22]:
+      - generic [ref=f2e23]:
+        - heading "Oakridge Smart City" [level=2] [ref=f2e24]
+        - paragraph [ref=f2e25]: Building a Smarter, Safer and Greener Future through Innovation and Technology.
+      - generic [ref=f2e26]:
+        - heading "Departments" [level=3] [ref=f2e27]
+        - list [ref=f2e28]:
+          - listitem [ref=f2e29] [cursor=pointer]:
+            - link "Health" [ref=f2e30]:
+              - /url: /health
+          - listitem [ref=f2e31] [cursor=pointer]:
+            - link "Food" [ref=f2e32]:
+              - /url: /food
+          - listitem [ref=f2e33] [cursor=pointer]:
+            - link "Education" [ref=f2e34]:
+              - /url: /education
+          - listitem [ref=f2e35] [cursor=pointer]:
+            - link "Security" [ref=f2e36]:
+              - /url: /security
+          - listitem [ref=f2e37] [cursor=pointer]:
+            - link "Tourism" [ref=f2e38]:
+              - /url: /tourism
+          - listitem [ref=f2e39] [cursor=pointer]:
+            - link "Jobs" [ref=f2e40]:
+              - /url: /jobs
+      - generic [ref=f2e41]:
+        - heading "Contact" [level=3] [ref=f2e42]
+        - paragraph [ref=f2e43]: "Email : info@Oakridge.gov"
+        - paragraph [ref=f2e44]: "Phone : +91 9876543210"
+        - paragraph [ref=f2e45]: "Address : Oakridge City Center"
+    - separator [ref=f2e46]
+    - paragraph [ref=f2e47]: © 2026 Oakridge Smart City | Academic Project
+  - generic [ref=f2e48]:
+    - link "🏠 Home" [ref=f2e49] [cursor=pointer]:
+      - /url: /
+    - link "🏥 Health" [ref=f2e50] [cursor=pointer]:
+      - /url: /health
+    - link "🍔 Food" [ref=f2e51] [cursor=pointer]:
+      - /url: /food
+    - link "🎓 Education" [ref=f2e52] [cursor=pointer]:
+      - /url: /education
+    - link "🛡 Security" [ref=f2e53] [cursor=pointer]:
+      - /url: /security
+    - link "✈ Tourism" [ref=f2e54] [cursor=pointer]:
+      - /url: /tourism

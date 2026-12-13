@@ -1,0 +1,184 @@
+- generic [ref=f7e2]:
+  - banner [ref=f7e17]:
+    - navigation [ref=f7e19]:
+      - link [ref=f7e20] [cursor=pointer]:
+        - /url: /
+        - img "Logo" [ref=f7e21]
+        - heading "Oakridge Smart City" [level=1] [ref=f7e22]
+      - generic [ref=f7e23]:
+        - link "Home" [ref=f7e24] [cursor=pointer]:
+          - /url: /
+        - generic [ref=f7e25]: Departments
+        - link "Contact" [ref=f7e26] [cursor=pointer]:
+          - /url: "#contact"
+      - button "Log out" [ref=f7e28] [cursor=pointer]
+      - generic [ref=f7e29]:
+        - paragraph [ref=f7e30]: Tuesday, December 8, 2026
+        - heading "03:44:28 PM" [level=2] [ref=f7e31]
+        - paragraph [ref=f7e32]:
+          - img "Clouds" [ref=f7e33]
+          - generic [ref=f7e34]: 23°C
+  - generic [ref=f7e35]:
+    - generic [ref=f7e38]:
+      - generic [ref=f7e39]:
+        - generic [ref=f7e40]: SMART • SAFE • SUSTAINABLE
+        - heading "Welcome to Oakridge Smart City" [level=1] [ref=f7e41]
+        - paragraph [ref=f7e42]: Discover a city where innovation meets sustainability. Explore smart governance, healthcare, education, tourism, food services and public safety through one integrated digital platform.
+        - link "Explore City" [ref=f7e44] [cursor=pointer]:
+          - /url: "#main"
+      - generic [ref=f7e45]:
+        - img "Mayor" [ref=f7e46]
+        - heading "Himanshi" [level=2] [ref=f7e47]
+        - heading "Mayor of Oakridge" [level=4] [ref=f7e48]
+        - paragraph [ref=f7e49]: "\"Working together to build a smarter, cleaner, and safer tomorrow—because every citizen deserves a world that stands strong.\""
+        - generic [ref=f7e50]:
+          - generic [ref=f7e51]:
+            - paragraph [ref=f7e52]: Population
+            - generic [ref=f7e53]: 1.8M
+          - generic [ref=f7e54]:
+            - paragraph [ref=f7e55]: Safety Index
+            - generic [ref=f7e56]: 94%
+          - generic [ref=f7e57]:
+            - paragraph [ref=f7e58]: Green Score
+            - generic [ref=f7e59]: 96%
+    - generic [ref=f7e61]:
+      - heading "City Dashboard" [level=2] [ref=f7e62]
+      - generic [ref=f7e63]:
+        - generic [ref=f7e64]:
+          - generic [ref=f7e65]: 👥
+          - heading "0.1M" [level=1] [ref=f7e66]
+          - paragraph [ref=f7e67]: Population
+        - generic [ref=f7e68]:
+          - generic [ref=f7e69]: 🛡️
+          - heading "1%" [level=1] [ref=f7e70]
+          - paragraph [ref=f7e71]: Safety Index
+        - generic [ref=f7e72]:
+          - generic [ref=f7e73]: 🌿
+          - heading "1%" [level=1] [ref=f7e74]
+          - paragraph [ref=f7e75]: Green Score
+        - generic [ref=f7e76]:
+          - generic [ref=f7e77]: 🌤️
+          - heading "1" [level=1] [ref=f7e78]
+          - paragraph [ref=f7e79]: AQI
+        - generic [ref=f7e80]:
+          - generic [ref=f7e81]: 🚦
+          - heading "1%" [level=1] [ref=f7e82]
+          - paragraph [ref=f7e83]: Traffic
+      - generic [ref=f7e84]:
+        - generic [ref=f7e85]:
+          - heading "Live Updates" [level=2] [ref=f7e86]
+          - list [ref=f7e88]:
+            - listitem [ref=f7e89]: New Metro Line Phase-II inaugurated.
+            - listitem [ref=f7e90]: Free Health Camp this Sunday.
+            - listitem [ref=f7e91]: Smart Parking System launched downtown.
+            - listitem [ref=f7e92]: Education Scholarship Portal now open.
+            - listitem [ref=f7e93]: Tourism Festival begins next week.
+            - listitem [ref=f7e94]: New EV charging hubs completed in 12 neighborhoods.
+            - listitem [ref=f7e95]: City library extends hours for summer study.
+            - listitem [ref=f7e96]: Smart waste bins now live across central districts.
+            - listitem [ref=f7e97]: Night market returns with local artisans.
+            - listitem [ref=f7e98]: Water conservation app hits 100k downloads.
+            - listitem [ref=f7e99]: City safety camera network expands to 30 new junctions.
+            - listitem [ref=f7e100]: Urban garden plots available for residents.
+            - listitem [ref=f7e101]: Solar streetlights activated in West Oakridge.
+            - listitem [ref=f7e102]: Stand user sighted near downtown murals.
+            - listitem [ref=f7e103]: Stone Ocean art installation opens by the river.
+        - generic [ref=f7e104]:
+          - heading "☀ Live Weather" [level=2] [ref=f7e105]
+          - generic [ref=f7e106]:
+            - generic [ref=f7e107]: 23°C
+            - generic [ref=f7e108]:
+              - paragraph [ref=f7e109]:
+                - strong [ref=f7e110]: "Condition:"
+                - text: Clouds
+              - paragraph [ref=f7e111]:
+                - strong [ref=f7e112]: "Humidity:"
+                - text: 25%
+              - paragraph [ref=f7e113]:
+                - strong [ref=f7e114]: "Wind:"
+                - text: 20 km/h
+              - paragraph [ref=f7e115]:
+                - strong [ref=f7e116]: "Visibility:"
+                - text: 10 km
+      - generic [ref=f7e117]:
+        - heading "Recent Submissions" [level=2] [ref=f7e118]
+        - paragraph [ref=f7e119]: No complaints submitted yet.
+    - generic [ref=f7e121]:
+      - heading "Quick Services" [level=2] [ref=f7e122]
+      - generic [ref=f7e123]:
+        - link [ref=f7e124] [cursor=pointer]:
+          - /url: /food#complaint
+          - generic [ref=f7e125]:
+            - heading "🍕" [level=2] [ref=f7e126]
+            - paragraph [ref=f7e127]: File a food complaint
+        - link [ref=f7e128] [cursor=pointer]:
+          - /url: /health#vac
+          - generic [ref=f7e129]:
+            - heading "💉" [level=2] [ref=f7e130]
+            - paragraph [ref=f7e131]: Book Vaccination Appointment
+        - link [ref=f7e132] [cursor=pointer]:
+          - /url: /tourism
+          - generic [ref=f7e133]:
+            - heading "🚆" [level=2] [ref=f7e134]
+            - paragraph [ref=f7e135]: Plan Your Next Trip
+        - link [ref=f7e136] [cursor=pointer]:
+          - /url: /education
+          - generic [ref=f7e137]:
+            - heading "🎓" [level=2] [ref=f7e138]
+            - paragraph [ref=f7e139]: Education
+        - link [ref=f7e140] [cursor=pointer]:
+          - /url: /security
+          - generic [ref=f7e141]:
+            - heading "🛡️" [level=2] [ref=f7e142]
+            - paragraph [ref=f7e143]: Security
+        - link [ref=f7e144] [cursor=pointer]:
+          - /url: /health
+          - generic [ref=f7e145]:
+            - heading "🩺" [level=2] [ref=f7e146]
+            - paragraph [ref=f7e147]: Health
+  - contentinfo [ref=f7e148]:
+    - generic [ref=f7e149]:
+      - generic [ref=f7e150]:
+        - heading "Oakridge Smart City" [level=2] [ref=f7e151]
+        - paragraph [ref=f7e152]: Building a Smarter, Safer and Greener Future through Innovation and Technology.
+      - generic [ref=f7e153]:
+        - heading "Departments" [level=3] [ref=f7e154]
+        - list [ref=f7e155]:
+          - listitem [ref=f7e156] [cursor=pointer]:
+            - link "Health" [ref=f7e157]:
+              - /url: /health
+          - listitem [ref=f7e158] [cursor=pointer]:
+            - link "Food" [ref=f7e159]:
+              - /url: /food
+          - listitem [ref=f7e160] [cursor=pointer]:
+            - link "Education" [ref=f7e161]:
+              - /url: /education
+          - listitem [ref=f7e162] [cursor=pointer]:
+            - link "Security" [ref=f7e163]:
+              - /url: /security
+          - listitem [ref=f7e164] [cursor=pointer]:
+            - link "Tourism" [ref=f7e165]:
+              - /url: /tourism
+          - listitem [ref=f7e166] [cursor=pointer]:
+            - link "Jobs" [ref=f7e167]:
+              - /url: /jobs
+      - generic [ref=f7e168]:
+        - heading "Contact" [level=3] [ref=f7e169]
+        - paragraph [ref=f7e170]: "Email : info@Oakridge.gov"
+        - paragraph [ref=f7e171]: "Phone : +91 9876543210"
+        - paragraph [ref=f7e172]: "Address : Oakridge City Center"
+    - separator [ref=f7e173]
+    - paragraph [ref=f7e174]: © 2026 Oakridge Smart City | Academic Project
+  - generic [ref=f7e175]:
+    - link "🏠 Home" [ref=f7e176] [cursor=pointer]:
+      - /url: /
+    - link "🏥 Health" [ref=f7e177] [cursor=pointer]:
+      - /url: /health
+    - link "🍔 Food" [ref=f7e178] [cursor=pointer]:
+      - /url: /food
+    - link "🎓 Education" [ref=f7e179] [cursor=pointer]:
+      - /url: /education
+    - link "🛡 Security" [ref=f7e180] [cursor=pointer]:
+      - /url: /security
+    - link "✈ Tourism" [ref=f7e181] [cursor=pointer]:
+      - /url: /tourism

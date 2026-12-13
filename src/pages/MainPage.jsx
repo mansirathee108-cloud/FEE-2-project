@@ -2,15 +2,18 @@ import styles from './Main.module.css';
 import { Link } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { getCurrentUser } from '../modules/auth.js';
+import { getCurrentUserSync } from '../modules/auth.js';
 import useWeather from '../context/useWeather.js';
+import Spinner from '../components/Spinner.jsx';
+import ErrorMessage from '../components/ErrorMessage.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 
 export default function Main() {
   const pageRef = useRef(null);
   const submissions = useSelector((state) => state.city.submissions);
   const panicAlert = useSelector((state) => state.city.panicActive);
-  const { weather, status: weatherStatus, error: weatherError } = useWeather();
-  const user = getCurrentUser();
+  const { weather, loading: weatherLoading, error: weatherError, retry: weatherRetry } = useWeather();
+  const user = getCurrentUserSync();
   const visibleSubmissions = submissions.filter((submission) => {
     if (user?.username === 'mayor') return true;
     if (user?.username === 'police') {
@@ -194,39 +197,35 @@ export default function Main() {
             <div className={`${styles.card} card ${styles.weather}`}>
               <h2>☀ Live Weather</h2>
               <div className={styles.weatherBox}>
-                <div className={`${styles.temp} temp changeTemp`}>
-                  {weather
-                    ? `${weather.temperatureC}°C`
-                    : weatherStatus === 'loading'
-                      ? '...'
-                      : '--°C'}
-                </div>
-                <div className={styles.weatherDetails}>
-                  <p>
-                    <strong>Condition:</strong>{' '}
-                    <span>
-                      {weather?.condition ?? (weatherStatus === 'loading' ? 'Loading...' : '--')}
-                    </span>
-                  </p>
-                  <p>
-                    <strong>Humidity:</strong> <span>{weather?.humidity ?? '--'}</span>%
-                  </p>
-                  <p>
-                    <strong>Wind:</strong> <span>{weather?.windKph ?? '--'}</span> km/h
-                  </p>
-                  <p>
-                    <strong>Visibility:</strong> <span>{weather?.visibilityKm ?? '--'}</span> km
-                  </p>
-                </div>
+                {weatherLoading && <Spinner variant="weather" />}
+                {weatherError && <ErrorMessage message={weatherError} onRetry={weatherRetry} />}
+                {weather && (
+                  <>
+                    <div className={`${styles.temp} temp changeTemp`}>{weather.temperatureC}°C</div>
+                    <div className={styles.weatherDetails}>
+                      <p>
+                        <strong>Condition:</strong> <span>{weather.condition}</span>
+                      </p>
+                      <p>
+                        <strong>Humidity:</strong> <span>{weather.humidity}</span>%
+                      </p>
+                      <p>
+                        <strong>Wind:</strong> <span>{weather.windKph}</span> km/h
+                      </p>
+                      <p>
+                        <strong>Visibility:</strong> <span>{weather.visibilityKm ?? '--'}</span> km
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
-              {weatherError && <p role="status">{weatherError}</p>}
             </div>
           </div>
           {user?.username !== 'citizen' && (
             <div className={`${styles.card} card ${styles.complaints}`}>
               <h2>Recent Submissions</h2>
               {visibleSubmissions.length === 0 ? (
-                <p className={styles.emptyComplaints}>No complaints submitted yet.</p>
+                <EmptyState message="No complaints submitted yet." icon="📋" />
               ) : (
                 <ul>
                   {visibleSubmissions.map((submission) => (

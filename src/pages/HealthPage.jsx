@@ -2,6 +2,7 @@ import { useState } from 'react';
 import styles from './Health.module.css';
 import { saveActivity } from '../modules/storage.js';
 import FormField from '../components/FormField.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const DEMO_AMBULANCES = [
   'Oakridge North Response Unit',
@@ -29,20 +30,17 @@ function selectDemoAmbulances() {
 }
 
 export default function Health() {
+  const { success, error: toastError } = useToast();
   const [ambulances] = useState(selectDemoAmbulances);
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');
   const [heightUnit, setHeightUnit] = useState('m');
-  const [bmiResult, setBmiResult] = useState('');
   const [bmiError, setBmiError] = useState('');
   const [appointmentName, setAppointmentName] = useState('');
   const [appointmentDate, setAppointmentDate] = useState('');
-  const [appointmentResult, setAppointmentResult] = useState('');
   const [citizenName, setCitizenName] = useState('');
   const [dose, setDose] = useState('Dose 1');
-  const [vacResult, setVacResult] = useState('');
   const [suggestionText, setSuggestionText] = useState('');
-  const [suggestionResult, setSuggestionResult] = useState('');
 
   const bmi = (event) => {
     event.preventDefault();
@@ -74,34 +72,38 @@ export default function Health() {
       msg = 'Obese Range - Consult a doctor.';
     }
 
-    setBmiResult('BMI: ' + val + ' | ' + msg);
+    success(`BMI: ${val} | ${msg}`);
   };
 
-  const saveVac = (event) => {
+  const saveVac = async (event) => {
     event.preventDefault();
-    let n = citizenName;
-    let d = dose;
-    saveActivity('Vaccination', n + ' - ' + d, 'vaccination');
-    setVacResult('Saved for ' + n);
-  };
-
-  const submitSuggestion = (event) => {
-    event.preventDefault();
-    if (!saveActivity('Health Suggestion', suggestionText, 'suggestion')) {
-      setSuggestionResult('Please enter a suggestion before submitting.');
-      return;
+    try {
+      await saveActivity('Vaccination', `${citizenName} - ${dose}`, 'vaccination');
+      success(`Vaccination report saved for ${citizenName}`);
+    } catch {
+      toastError('Failed to save vaccination report.');
     }
-
-    setSuggestionResult('Thank you. Your healthcare suggestion has been submitted.');
-    setSuggestionText('');
   };
 
-  const bookApp = (event) => {
+  const submitSuggestion = async (event) => {
     event.preventDefault();
-    let n = appointmentName;
-    let d = appointmentDate;
-    saveActivity('Health Appointment', n + ' - ' + d, 'appointment');
-    setAppointmentResult('Appointment booked for ' + n + ' on ' + d);
+    try {
+      await saveActivity('Health Suggestion', suggestionText, 'suggestion');
+      success('Healthcare suggestion submitted!');
+      setSuggestionText('');
+    } catch {
+      toastError('Failed to submit suggestion.');
+    }
+  };
+
+  const bookApp = async (event) => {
+    event.preventDefault();
+    try {
+      await saveActivity('Health Appointment', `${appointmentName} - ${appointmentDate}`, 'appointment');
+      success(`Appointment booked for ${appointmentName} on ${appointmentDate}`);
+    } catch {
+      toastError('Failed to book appointment.');
+    }
   };
 
   return (
@@ -233,19 +235,6 @@ export default function Health() {
                 Calculate BMI
               </button>
             </form>
-            <div
-              id="bmires"
-              className={styles.result}
-              role="status"
-              style={{
-                padding: '12px',
-                borderRadius: '14px',
-                background: 'rgba(255,255,255,.06)',
-                minHeight: '60px',
-              }}
-            >
-              {bmiResult}
-            </div>
           </div>
           <div className={styles.card} id="vac">
             <h2 className={styles.redS}>Vaccination Booking</h2>
@@ -273,9 +262,6 @@ export default function Health() {
                 Book Appointment
               </button>
             </form>
-            <div id="appres" className={styles.result} role="status">
-              {appointmentResult}
-            </div>
             <hr style={{ margin: '14px 0', borderColor: 'rgba(255,255,255,.08)' }} />
             <h2 className={styles.redS}>Vaccination Report</h2>
             <form onSubmit={saveVac}>
@@ -305,9 +291,6 @@ export default function Health() {
                 Submit Report
               </button>
             </form>
-            <div id="vacres" className={styles.result} role="status">
-              {vacResult}
-            </div>
           </div>
           <div className={styles.card}>
             <h2 className={styles.redS}>Healthcare Suggestions</h2>
@@ -329,9 +312,6 @@ export default function Health() {
                 Submit Suggestion
               </button>
             </form>
-            <div id="suggestion-result" className={styles.result} role="status">
-              {suggestionResult}
-            </div>
             <h3 className={styles.acceptedTitle}>Recently accepted suggestions</h3>
             <ul className={styles.acceptedSuggestions}>
               {ACCEPTED_HEALTH_SUGGESTIONS.map((suggestion) => (

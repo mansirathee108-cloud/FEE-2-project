@@ -6,7 +6,11 @@ const citySlice = createSlice({
   initialState: loadCityData(),
   reducers: {
     activityAdded(state, action) {
-      state.submissions.unshift(action.payload);
+      // Avoid duplicates by ID
+      const exists = state.submissions.some(s => s.id === action.payload.id);
+      if (!exists) {
+        state.submissions.unshift(action.payload);
+      }
     },
     panicModeSet(state, action) {
       state.panicActive = action.payload;
@@ -14,8 +18,21 @@ const citySlice = createSlice({
     cityDataReplaced(_state, action) {
       return action.payload;
     },
+    submissionsLoaded(state, action) {
+      state.submissions = action.payload;
+      state.loaded = true;
+    },
+    setLoading(state, action) {
+      state.loading = action.payload;
+    },
   },
 });
 
-export const { activityAdded, panicModeSet, cityDataReplaced } = citySlice.actions;
+export const {
+  activityAdded,
+  panicModeSet,
+  cityDataReplaced,
+  submissionsLoaded,
+  setLoading,
+} = citySlice.actions;
 export default citySlice.reducer;

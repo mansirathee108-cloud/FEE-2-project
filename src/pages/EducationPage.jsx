@@ -2,6 +2,7 @@ import styles from './Education.module.css';
 import { saveActivity } from '../modules/storage.js';
 import { useState } from 'react';
 import FormField from '../components/FormField.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const FEE_OPTIONS = {
   school: [
@@ -60,17 +61,16 @@ const SCHOOL_YEARS = [
 ];
 
 export default function Education() {
+  const { success, error: toastError, info } = useToast();
   const [marks, setMarks] = useState('');
   const [income, setIncome] = useState('low');
   const [scholarshipInstitution, setScholarshipInstitution] = useState('');
-  const [scholarshipResult, setScholarshipResult] = useState('');
   const [institutionType, setInstitutionType] = useState('');
   const [institutionName, setInstitutionName] = useState('');
   const [selectedCourse, setSelectedCourse] = useState('');
   const [studentName, setStudentName] = useState('');
   const [studentEmail, setStudentEmail] = useState('');
   const [department, setDepartment] = useState('Engineering');
-  const [admissionResult, setAdmissionResult] = useState('');
   const selectedInstitution = FEE_OPTIONS[institutionType]?.find(
     (institution) => institution.name === institutionName,
   );
@@ -93,15 +93,23 @@ export default function Education() {
     } else {
       result = 'Scholarship Not Available';
     }
-    setScholarshipResult(result);
+    if (result === 'Scholarship Not Available') {
+      info(result);
+    } else {
+      success(result);
+    }
   }
 
-  function submitAdmission(event) {
+  async function submitAdmission(event) {
     event.preventDefault();
-    saveActivity('Education Admission', `${studentName} | ${studentEmail} | ${department}`);
-    setAdmissionResult(`Application submitted successfully for ${studentName}`);
-    setStudentName('');
-    setStudentEmail('');
+    try {
+      await saveActivity('Education Admission', `${studentName} | ${studentEmail} | ${department}`);
+      success(`Application submitted for ${studentName}`);
+      setStudentName('');
+      setStudentEmail('');
+    } catch {
+      toastError('Failed to submit application.');
+    }
   }
 
   return (
@@ -236,9 +244,6 @@ export default function Education() {
             </FormField>
             <button type="submit">Check Eligibility</button>
           </form>
-          <div id="scholarshipResult" className={styles.result} role="status">
-            {scholarshipResult}
-          </div>
         </div>
 
         <div className={styles.card}>
@@ -355,9 +360,6 @@ export default function Education() {
             </FormField>
             <button type="submit">Submit Application</button>
           </form>
-          <div id="admissionResult" className={styles.result} role="status">
-            {admissionResult}
-          </div>
         </div>
 
         <div className={styles.card}>
