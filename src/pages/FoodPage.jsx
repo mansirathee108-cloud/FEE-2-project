@@ -301,7 +301,6 @@ export default function Food() {
                         <span className={styles.menuItemNumber}>{index + 1}</span>
                         <h3 className={styles.menuItemName}>{item}</h3>
                       </div>
-                      <span className={styles.menuItemBadge}>Available</span>
                     </article>
                   ))}
                 </div>
