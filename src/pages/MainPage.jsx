@@ -1,6 +1,6 @@
 import styles from './Main.module.css';
 import { Link } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getCurrentUserSync } from '../modules/auth.js';
 import useWeather from '../context/useWeather.js';
@@ -14,6 +14,10 @@ export default function Main() {
   const panicAlert = useSelector((state) => state.city.panicActive);
   const { weather, loading: weatherLoading, error: weatherError, retry: weatherRetry } = useWeather();
   const user = getCurrentUserSync();
+  const [safetyIndex, setSafetyIndex] = useState(94);
+  const [greenScore, setGreenScore] = useState(96);
+  const [trafficLevel, setTrafficLevel] = useState(32);
+  const [aqi, setAqi] = useState(72);
   const visibleSubmissions = submissions.filter((submission) => {
     if (user?.username === 'mayor') return true;
     if (user?.username === 'police') {
@@ -26,6 +30,26 @@ export default function Main() {
     if (user?.username === 'restaurant') return submission.source === 'Food Review';
     return false;
   });
+
+  // Animate stat numbers on mount
+  useEffect(() => {
+    const animateValue = (setter, target, duration = 1500) => {
+      const start = 0;
+      const startTime = performance.now();
+      const animate = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        setter(Math.round(start + (target - start) * eased));
+        if (progress < 1) requestAnimationFrame(animate);
+      };
+      requestAnimationFrame(animate);
+    };
+    animateValue(setSafetyIndex, 75);
+    animateValue(setGreenScore, 80);
+    animateValue(setTrafficLevel, 15);
+    animateValue(setAqi, 72);
+  }, []);
 
   useEffect(() => {
     const page = pageRef.current;
@@ -58,31 +82,8 @@ export default function Main() {
       observer.observe(card);
     });
 
-    const animationFrames = [];
-    page.querySelectorAll('.stat-card h1').forEach((stat) => {
-      const target = stat.textContent || '';
-      const numeric = Number.parseFloat(target);
-      if (!Number.isFinite(numeric)) return;
-
-      const hasMillions = target.includes('M');
-      const suffix = target.includes('%') ? '%' : hasMillions ? 'M' : '';
-      const precision = hasMillions ? 1 : 0;
-      const total = Math.round(numeric * 10 ** precision);
-      let count = 0;
-      const step = Math.max(1, Math.ceil(total / 80));
-
-      function update() {
-        count = Math.min(count + step, total);
-        stat.textContent = `${(count / 10 ** precision).toFixed(precision)}${suffix}`;
-        if (count < total) animationFrames.push(requestAnimationFrame(update));
-      }
-
-      update();
-    });
-
     return () => {
       observer?.disconnect();
-      animationFrames.forEach(cancelAnimationFrame);
     };
   }, []);
 
@@ -147,27 +148,27 @@ export default function Main() {
           <div className={styles.statsGrid}>
             <div className={`${styles.statCard} stat-card ${styles.blue}`}>
               <div className={styles.icon}>👥</div>
-              <h1>1.8M</h1>
+              <h1>12.3M</h1>
               <p>Population</p>
             </div>
             <div className={`${styles.statCard} stat-card ${styles.green}`}>
               <div className={styles.icon}>🛡️</div>
-              <h1>94%</h1>
+              <h1>{safetyIndex}%</h1>
               <p>Safety Index</p>
             </div>
             <div className={`${styles.statCard} stat-card ${styles.orange}`}>
               <div className={styles.icon}>🌿</div>
-              <h1>96%</h1>
+              <h1>{greenScore}%</h1>
               <p>Green Score</p>
             </div>
             <div className={`${styles.statCard} stat-card ${styles.yellow}`}>
               <div className={styles.icon}>🌤️</div>
-              <h1>72</h1>
+              <h1>{aqi}</h1>
               <p>AQI</p>
             </div>
             <div className={`${styles.statCard} stat-card ${styles.purple}`}>
               <div className={styles.icon}>🚦</div>
-              <h1>32%</h1>
+              <h1>{trafficLevel}%</h1>
               <p>Traffic</p>
             </div>
           </div>
@@ -195,26 +196,51 @@ export default function Main() {
               </div>
             </div>
             <div className={`${styles.card} card ${styles.weather}`}>
-              <h2>☀ Live Weather</h2>
+              <h2>
+                <span className={styles.weatherIcon}>☀</span>
+                Live Weather
+              </h2>
               <div className={styles.weatherBox}>
-                {weatherLoading && <Spinner variant="weather" />}
+                {weatherLoading && (
+                  <div className={styles.weatherLoading}>
+                    <Spinner variant="weather" />
+                    <p>Fetching Rajpura weather...</p>
+                  </div>
+                )}
                 {weatherError && <ErrorMessage message={weatherError} onRetry={weatherRetry} />}
                 {weather && (
                   <>
-                    <div className={`${styles.temp} temp changeTemp`}>{weather.temperatureC}°C</div>
+                    <div className={`${styles.temp} temp changeTemp`}>
+                      <span className={styles.tempValue}>{weather.temperatureC}°</span>
+                      <span className={styles.tempUnit}>C</span>
+                    </div>
+                    <div className={styles.weatherMain}>
+                      <div className={styles.conditionBadge}>
+                        <img
+                          src={weather.iconUrl}
+                          alt={weather.condition}
+                          className={styles.conditionIcon}
+                        />
+                        <span className={styles.conditionText}>{weather.condition}</span>
+                      </div>
+                      <p className={styles.cityName}>{weather.city}</p>
+                    </div>
                     <div className={styles.weatherDetails}>
-                      <p>
-                        <strong>Condition:</strong> <span>{weather.condition}</span>
-                      </p>
-                      <p>
-                        <strong>Humidity:</strong> <span>{weather.humidity}</span>%
-                      </p>
-                      <p>
-                        <strong>Wind:</strong> <span>{weather.windKph}</span> km/h
-                      </p>
-                      <p>
-                        <strong>Visibility:</strong> <span>{weather.visibilityKm ?? '--'}</span> km
-                      </p>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailIcon}>💧</span>
+                        <span className={styles.detailLabel}>Humidity</span>
+                        <span className={styles.detailValue}>{weather.humidity}%</span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailIcon}>💨</span>
+                        <span className={styles.detailLabel}>Wind</span>
+                        <span className={styles.detailValue}>{weather.windKph} km/h</span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailIcon}>👁</span>
+                        <span className={styles.detailLabel}>Visibility</span>
+                        <span className={styles.detailValue}>{weather.visibilityKm ?? '--'} km</span>
+                      </div>
                     </div>
                   </>
                 )}

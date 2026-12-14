@@ -63,12 +63,6 @@ public abstract class BaseHandler implements com.sun.net.httpserver.HttpHandler 
         return tokenManager.getUserId(token);
     }
 
-    protected String getRequiredUserId(HttpExchange ex) throws AuthenticationException {
-        Integer userId = getUserId(ex);
-        if (userId == null) throw new AuthenticationException("Invalid or missing token");
-        return userId.toString();
-    }
-
     protected <T> T parseBody(HttpExchange ex, Class<T> clazz) throws IOException {
         String body = readBody(ex);
         return JsonUtil.fromJson(body, clazz);

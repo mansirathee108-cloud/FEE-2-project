@@ -8,28 +8,6 @@ import java.util.List;
 public class AppointmentDao implements Dao<Appointment, Long> {
     private final DatabasePool pool = DatabasePool.getInstance();
 
-    @Override
-    public Appointment findById(Long id) {
-        String sql = "SELECT ha.*, u.username FROM health_appointments ha JOIN users u ON ha.user_id = u.id WHERE ha.id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setLong(1, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return mapRow(rs);
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error finding appointment by id", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-        return null;
-    }
-
     public List<Appointment> findByUserId(int userId) {
         String sql = "SELECT ha.*, u.username FROM health_appointments ha JOIN users u ON ha.user_id = u.id WHERE ha.user_id = ? ORDER BY ha.appointment_date DESC";
         List<Appointment> appointments = new ArrayList<>();
@@ -119,44 +97,6 @@ public class AppointmentDao implements Dao<Appointment, Long> {
             if (c != null) pool.releaseConnection(c);
         }
         return appointment;
-    }
-
-    @Override
-    public void update(Appointment appointment) {
-        String sql = "UPDATE health_appointments SET appointment_type = ?, appointment_date = ?, status = ?, notes = ? WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setString(1, appointment.getAppointmentType());
-                ps.setString(2, appointment.getAppointmentDate());
-                ps.setString(3, appointment.getStatus());
-                ps.setString(4, appointment.getNotes());
-                ps.setLong(5, appointment.getId());
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating appointment", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-    }
-
-    @Override
-    public void delete(Long id) {
-        String sql = "DELETE FROM health_appointments WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setLong(1, id);
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting appointment", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
     }
 
     private Appointment mapRow(ResultSet rs) throws SQLException {

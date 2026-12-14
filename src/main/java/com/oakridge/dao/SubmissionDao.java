@@ -8,28 +8,6 @@ import java.util.List;
 public class SubmissionDao implements Dao<Submission, Long> {
     private final DatabasePool pool = DatabasePool.getInstance();
 
-    @Override
-    public Submission findById(Long id) {
-        String sql = "SELECT cs.*, u.username FROM city_submissions cs JOIN users u ON cs.user_id = u.id WHERE cs.id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setLong(1, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return mapRow(rs);
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error finding submission by id", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-        return null;
-    }
-
     public List<Submission> findByRoleAndUserId(String role, int userId) {
         String sql;
         if ("MAYOR".equals(role)) {
@@ -109,41 +87,6 @@ public class SubmissionDao implements Dao<Submission, Long> {
             if (c != null) pool.releaseConnection(c);
         }
         return submission;
-    }
-
-    @Override
-    public void update(Submission submission) {
-        String sql = "UPDATE city_submissions SET status = ? WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setString(1, submission.getStatus());
-                ps.setLong(2, submission.getId());
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating submission", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-    }
-
-    @Override
-    public void delete(Long id) {
-        String sql = "DELETE FROM city_submissions WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setLong(1, id);
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting submission", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
     }
 
     private Submission mapRow(ResultSet rs) throws SQLException {

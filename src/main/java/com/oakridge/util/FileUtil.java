@@ -6,14 +6,6 @@ import java.util.*;
 import java.util.function.Function;
 
 public class FileUtil {
-    public static List<String> readLines(Path path) throws IOException {
-        return Files.readAllLines(path);
-    }
-
-    public static void writeLines(Path path, List<String> lines) throws IOException {
-        Files.write(path, lines);
-    }
-
     public static List<Map<String, String>> readCsv(Path path) throws IOException {
         List<Map<String, String>> records = new ArrayList<>();
         try (FileReader fr = new FileReader(path.toFile());

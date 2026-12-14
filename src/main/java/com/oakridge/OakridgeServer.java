@@ -117,8 +117,5 @@ public class OakridgeServer {
             consumerThread.interrupt();
         }
 
-        public boolean isStopped() {
-            return stopped;
-        }
     }
 }

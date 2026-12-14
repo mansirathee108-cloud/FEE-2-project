@@ -30,13 +30,6 @@ public class TokenManager {
         }
     }
 
-    public void removeTokenForUser(int userId) {
-        String token = userIdToToken.remove(userId);
-        if (token != null) {
-            tokenToUserId.remove(token);
-        }
-    }
-
     public void cleanupExpired() {
     }
 }

@@ -4,7 +4,9 @@ export function loadCityData() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     return {
-      submissions: Array.isArray(stored.submissions) ? stored.submissions : [],
+      submissions: Array.isArray(stored.submissions)
+        ? stored.submissions.filter((submission) => submission?.pending !== true)
+        : [],
       panicActive: Boolean(stored.panicActive),
       loaded: Boolean(stored.loaded),
       loading: false,

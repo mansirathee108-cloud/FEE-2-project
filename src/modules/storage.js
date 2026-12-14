@@ -17,19 +17,25 @@ export async function saveActivity(source, text, type = 'submission') {
   const submissionText = text.trim();
   if (!submissionText) return { success: false, error: 'Empty text' };
 
-  const tempId = `temp-${Date.now()}-${Math.random()}`;
-  store.dispatch(activityAdded({ id: tempId, source, text: submissionText, type, submittedAt: new Date().toISOString(), pending: true }));
-
   const result = await apiCall('/submissions', {
     method: 'POST',
     body: JSON.stringify({ source, type, text: submissionText }),
   });
 
-  if (result?.success) {
-    store.dispatch(activityAdded({ id: result.submissionId?.toString() || Date.now().toString(), source, text: submissionText, type, submittedAt: new Date().toISOString(), pending: false }));
+  if (result?.success && result.submissionId != null) {
+    store.dispatch(activityAdded({
+      id: result.submissionId.toString(),
+      source,
+      text: submissionText,
+      type,
+      submittedAt: new Date().toISOString(),
+    }));
     return { success: true, submissionId: result.submissionId };
   }
-  return { success: false, error: result?.error || 'Failed' };
+  return {
+    success: false,
+    error: result?.error || (result?.success ? 'Server did not return a submission ID' : 'Failed'),
+  };
 }
 
 export async function saveComplaint(source, text) {

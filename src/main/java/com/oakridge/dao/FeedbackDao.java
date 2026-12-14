@@ -8,28 +8,6 @@ import java.util.List;
 public class FeedbackDao implements Dao<Feedback, Long> {
     private final DatabasePool pool = DatabasePool.getInstance();
 
-    @Override
-    public Feedback findById(Long id) {
-        String sql = "SELECT rf.*, u.username FROM restaurant_feedback rf JOIN users u ON rf.user_id = u.id WHERE rf.id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setLong(1, id);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return mapRow(rs);
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error finding feedback by id", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-        return null;
-    }
-
     public List<Feedback> findByRestaurant(String restaurantName) {
         String sql = "SELECT rf.*, u.username FROM restaurant_feedback rf JOIN users u ON rf.user_id = u.id WHERE rf.restaurant_name = ? ORDER BY rf.created_at DESC";
         List<Feedback> feedback = new ArrayList<>();
@@ -98,44 +76,6 @@ public class FeedbackDao implements Dao<Feedback, Long> {
             if (c != null) pool.releaseConnection(c);
         }
         return feedback;
-    }
-
-    @Override
-    public void update(Feedback feedback) {
-        String sql = "UPDATE restaurant_feedback SET restaurant_name = ?, rating = ?, review_text = ?, is_complaint = ? WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setString(1, feedback.getRestaurantName());
-                ps.setInt(2, feedback.getRating());
-                ps.setString(3, feedback.getReviewText());
-                ps.setBoolean(4, feedback.isComplaint());
-                ps.setLong(5, feedback.getId());
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating feedback", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-    }
-
-    @Override
-    public void delete(Long id) {
-        String sql = "DELETE FROM restaurant_feedback WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setLong(1, id);
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting feedback", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
     }
 
     private Feedback mapRow(ResultSet rs) throws SQLException {

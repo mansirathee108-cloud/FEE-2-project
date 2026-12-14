@@ -1,7 +1,5 @@
 package com.oakridge.model;
 
-import java.util.Objects;
-
 public class Feedback {
     private long id;
     private int userId;
@@ -49,28 +47,4 @@ public class Feedback {
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Feedback that = (Feedback) o;
-        return id == that.id &&
-               userId == that.userId &&
-               rating == that.rating &&
-               isComplaint == that.isComplaint &&
-               Objects.equals(restaurantName, that.restaurantName) &&
-               Objects.equals(reviewText, that.reviewText) &&
-               Objects.equals(createdAt, that.createdAt) &&
-               Objects.equals(username, that.username);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, userId, restaurantName, rating, reviewText, isComplaint, createdAt, username);
-    }
-
-    @Override
-    public String toString() {
-        return "Feedback{id=" + id + ", userId=" + userId + ", restaurantName='" + restaurantName + "', rating=" + rating + ", reviewText='" + reviewText + "', isComplaint=" + isComplaint + ", createdAt='" + createdAt + "', username='" + username + "'}";
-    }
 }

@@ -3,8 +3,7 @@ package com.oakridge.service;
 import com.oakridge.dao.FeedbackDao;
 import com.oakridge.exception.ValidationException;
 import com.oakridge.model.Feedback;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public class FeedbackService {
     private final FeedbackDao feedbackDao = new FeedbackDao();
@@ -46,16 +45,4 @@ public class FeedbackService {
                 .orElse(0.0);
     }
 
-    public Set<Integer> getUniqueRatingsSorted() {
-        List<Feedback> all = feedbackDao.findAll();
-        return all.stream()
-                .map(Feedback::getRating)
-                .collect(Collectors.toCollection(TreeSet::new));
-    }
-
-    public Map<String, Long> getRatingDistribution() {
-        List<Feedback> all = feedbackDao.findAll();
-        return all.stream()
-                .collect(Collectors.groupingBy(f -> String.valueOf(f.getRating()), Collectors.counting()));
-    }
 }

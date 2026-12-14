@@ -48,12 +48,4 @@ public class SubmissionService {
                 .collect(Collectors.toCollection(HashSet::new));
     }
 
-    public long countBySource() {
-        List<Submission> all = submissionDao.findAll();
-        return all.stream()
-                .collect(Collectors.groupingBy(Submission::getSource, Collectors.counting()))
-                .values().stream()
-                .mapToLong(Long::longValue)
-                .sum();
-    }
 }

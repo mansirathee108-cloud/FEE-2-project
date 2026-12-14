@@ -3,8 +3,7 @@ package com.oakridge.service;
 import com.oakridge.dao.AppointmentDao;
 import com.oakridge.exception.ValidationException;
 import com.oakridge.model.Appointment;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public class AppointmentService {
     private final AppointmentDao appointmentDao = new AppointmentDao();
@@ -35,18 +34,4 @@ public class AppointmentService {
         return appointmentDao.findUpcoming(limit);
     }
 
-    public List<Appointment> getUpcomingSorted() {
-        List<Appointment> all = appointmentDao.findAll();
-        return all.stream()
-                .filter(a -> "BOOKED".equals(a.getStatus()))
-                .sorted(Comparator.comparing(Appointment::getAppointmentDate))
-                .collect(Collectors.toList());
-    }
-
-    public Queue<Appointment> getAppointmentQueue(int limit) {
-        List<Appointment> upcoming = getUpcomingSorted();
-        Queue<Appointment> queue = new PriorityQueue<>(Comparator.comparing(Appointment::getAppointmentDate));
-        queue.addAll(upcoming.subList(0, Math.min(limit, upcoming.size())));
-        return queue;
-    }
 }

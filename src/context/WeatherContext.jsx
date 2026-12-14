@@ -9,6 +9,14 @@ export function WeatherProvider({ children }) {
 
   const loadWeather = useCallback(async (signal) => {
     if (!coordinates) return;
+    if (!config.weatherApiKey) {
+      setWeatherState({
+        weather: null,
+        status: 'failed',
+        error: 'Weather API key not configured. Add VITE_WEATHER_KEY to .env',
+      });
+      return;
+    }
     setWeatherState({ weather: null, status: 'loading', error: null });
     try {
       const response = await fetch(

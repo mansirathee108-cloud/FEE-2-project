@@ -8,7 +8,6 @@ import java.util.List;
 public class UserDao implements Dao<User, Integer> {
     private final DatabasePool pool = DatabasePool.getInstance();
 
-    @Override
     public User findById(Integer id) {
         String sql = "SELECT id, username, password_hash, role, is_active, created_at FROM users WHERE id = ?";
         Connection c = null;
@@ -118,44 +117,6 @@ public class UserDao implements Dao<User, Integer> {
             if (c != null) pool.releaseConnection(c);
         }
         return user;
-    }
-
-    @Override
-    public void update(User user) {
-        String sql = "UPDATE users SET username = ?, password_hash = ?, role = ?, is_active = ? WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setString(1, user.getUsername());
-                ps.setString(2, user.getPasswordHash());
-                ps.setString(3, user.getRole());
-                ps.setBoolean(4, user.isActive());
-                ps.setInt(5, user.getId());
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error updating user", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
-    }
-
-    @Override
-    public void delete(Integer id) {
-        String sql = "DELETE FROM users WHERE id = ?";
-        Connection c = null;
-        try {
-            c = pool.getConnection();
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setInt(1, id);
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error deleting user", e);
-        } finally {
-            if (c != null) pool.releaseConnection(c);
-        }
     }
 
     private User mapRow(ResultSet rs) throws SQLException {

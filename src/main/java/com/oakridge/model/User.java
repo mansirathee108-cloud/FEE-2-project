@@ -1,8 +1,6 @@
 package com.oakridge.model;
 
-import java.util.Objects;
-
-public class User implements Auditable {
+public class User {
     private int id;
     private String username;
     private String passwordHash;
@@ -39,36 +37,4 @@ public class User implements Auditable {
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        User user = (User) o;
-        return id == user.id &&
-               isActive == user.isActive &&
-               Objects.equals(username, user.username) &&
-               Objects.equals(passwordHash, user.passwordHash) &&
-               Objects.equals(role, user.role) &&
-               Objects.equals(createdAt, user.createdAt);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, username, passwordHash, role, isActive, createdAt);
-    }
-
-    @Override
-    public String toString() {
-        return "User{id=" + id + ", username='" + username + "', role='" + role + "', isActive=" + isActive + ", createdAt='" + createdAt + "'}";
-    }
-
-    @Override
-    public String getAuditAction() {
-        return "USER_ACCESS";
-    }
-
-    @Override
-    public String getAuditDetails() {
-        return "User ID: " + id + ", Username: " + username + ", Role: " + role;
-    }
 }

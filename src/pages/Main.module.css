@@ -259,6 +259,139 @@
   margin-bottom: 60px;
 }
 
+/* Weather Card Styles */
+.weather h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.weatherIcon {
+  font-size: 1.5rem;
+}
+
+.weatherBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.weatherLoading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 30px;
+  color: #94a3b8;
+}
+
+.weatherLoading p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.temp {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.tempValue {
+  font-size: 72px;
+  font-weight: 700;
+  color: #38bdf8;
+  line-height: 1;
+}
+
+.tempUnit {
+  font-size: 24px;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-top: 12px;
+}
+
+.weatherMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.conditionBadge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.conditionIcon {
+  width: 40px;
+  height: 40px;
+}
+
+.conditionText {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.cityName {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.weatherDetails {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.detailIcon {
+  font-size: 1.2rem;
+}
+
+.detailLabel {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detailValue {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+@media (max-width: 600px) {
+  .weatherDetails {
+    grid-template-columns: 1fr;
+  }
+
+  .tempValue {
+    font-size: 56px;
+  }
+}
+
 .news ul {
   padding-left: 20px;
   margin-top: 20px;

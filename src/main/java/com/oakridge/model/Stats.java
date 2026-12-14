@@ -1,7 +1,5 @@
 package com.oakridge.model;
 
-import java.util.Objects;
-
 public class Stats {
     private int totalUsers;
     private int pendingComplaints;
@@ -49,28 +47,4 @@ public class Stats {
     public int getUpcomingAppointments() { return upcomingAppointments; }
     public void setUpcomingAppointments(int upcomingAppointments) { this.upcomingAppointments = upcomingAppointments; }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Stats stats = (Stats) o;
-        return totalUsers == stats.totalUsers &&
-               pendingComplaints == stats.pendingComplaints &&
-               firCount == stats.firCount &&
-               briberyCount == stats.briberyCount &&
-               foodComplaints == stats.foodComplaints &&
-               panicActive == stats.panicActive &&
-               totalReviews == stats.totalReviews &&
-               upcomingAppointments == stats.upcomingAppointments;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(totalUsers, pendingComplaints, firCount, briberyCount, foodComplaints, panicActive, totalReviews, upcomingAppointments);
-    }
-
-    @Override
-    public String toString() {
-        return "Stats{totalUsers=" + totalUsers + ", pendingComplaints=" + pendingComplaints + ", firCount=" + firCount + ", briberyCount=" + briberyCount + ", foodComplaints=" + foodComplaints + ", panicActive=" + panicActive + ", totalReviews=" + totalReviews + ", upcomingAppointments=" + upcomingAppointments + "}";
-    }
 }

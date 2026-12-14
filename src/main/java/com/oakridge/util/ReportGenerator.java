@@ -12,12 +12,6 @@ public class ReportGenerator {
                 .collect(Collectors.groupingBy(classifier, Collectors.counting()));
     }
 
-    public <T extends Model> Map<String, Long> countByModel(Class<T> type, Function<T, String> classifier) {
-        List<T> items = fetchAll(type);
-        return items.stream()
-                .collect(Collectors.groupingBy(classifier, Collectors.counting()));
-    }
-
     @SuppressWarnings("unchecked")
     private <T> List<T> fetchAll(Class<T> type) {
         if (type == User.class) {
@@ -30,12 +24,6 @@ public class ReportGenerator {
             return (List<T>) new com.oakridge.dao.AppointmentDao().findAll();
         }
         return Collections.emptyList();
-    }
-
-    public interface Model {}
-
-    static {
-        User.class.getInterfaces();
     }
 
     public static void main(String[] args) {

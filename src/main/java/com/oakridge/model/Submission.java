@@ -1,8 +1,6 @@
 package com.oakridge.model;
 
-import java.util.Objects;
-
-public class Submission implements Auditable {
+public class Submission {
     private long id;
     private int userId;
     private String source;
@@ -49,38 +47,4 @@ public class Submission implements Auditable {
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Submission that = (Submission) o;
-        return id == that.id &&
-               userId == that.userId &&
-               Objects.equals(source, that.source) &&
-               Objects.equals(type, that.type) &&
-               Objects.equals(text, that.text) &&
-               Objects.equals(status, that.status) &&
-               Objects.equals(submittedAt, that.submittedAt) &&
-               Objects.equals(username, that.username);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, userId, source, type, text, status, submittedAt, username);
-    }
-
-    @Override
-    public String toString() {
-        return "Submission{id=" + id + ", userId=" + userId + ", source='" + source + "', type='" + type + "', text='" + text + "', status='" + status + "', submittedAt='" + submittedAt + "', username='" + username + "'}";
-    }
-
-    @Override
-    public String getAuditAction() {
-        return "SUBMISSION_CREATED";
-    }
-
-    @Override
-    public String getAuditDetails() {
-        return "Submission ID: " + id + ", Source: " + source + ", Type: " + type;
-    }
 }
