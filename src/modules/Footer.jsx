@@ -26,9 +26,6 @@ export default function Footer() {
             <li>
               <Link to="/tourism">Tourism</Link>
             </li>
-            <li>
-              <Link to="/jobs">Jobs</Link>
-            </li>
           </ul>
         </div>
         <div id="contact">

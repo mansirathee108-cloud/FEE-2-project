@@ -1,20 +1,27 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useSelector } from 'react-redux';
-import { WeatherContext } from './weatherContext.js';
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { config } from '../config.js';
+import { resolveLocation } from '../store/locationSlice.js';
+import { WeatherContext } from './weatherContext.js';
 
 export function WeatherProvider({ children }) {
+  const dispatch = useDispatch();
   const coordinates = useSelector((state) => state.location.coordinates);
-  const [weatherState, setWeatherState] = useState({ weather: null, status: 'idle', error: null });
+  const locationStatus = useSelector((state) => state.location.status);
+  const locationError = useSelector((state) => state.location.error);
+  const [weatherState, setWeatherState] = useState({ weather: null, status: 'loading', error: null });
 
   const loadWeather = useCallback(async (signal) => {
-    if (!coordinates) return;
-    if (!config.weatherApiKey) {
-      setWeatherState({
-        weather: null,
-        status: 'failed',
-        error: 'Weather API key not configured. Add VITE_WEATHER_KEY to .env',
-      });
+    if (!coordinates) {
+      if (locationStatus === 'failed') {
+        setWeatherState({
+          weather: null,
+          status: 'failed',
+          error: locationError || 'Could not determine your location.',
+        });
+      } else {
+        setWeatherState({ weather: null, status: 'loading', error: null });
+      }
       return;
     }
     setWeatherState({ weather: null, status: 'loading', error: null });
@@ -46,7 +53,7 @@ export function WeatherProvider({ children }) {
         setWeatherState({ weather: null, status: 'failed', error: error.message });
       }
     }
-  }, [coordinates]);
+  }, [coordinates, locationError, locationStatus]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,9 +62,13 @@ export function WeatherProvider({ children }) {
   }, [loadWeather]);
 
   const retry = useCallback(() => {
+    if (!coordinates) {
+      if (locationStatus !== 'loading') dispatch(resolveLocation());
+      return;
+    }
     const controller = new AbortController();
     loadWeather(controller.signal);
-  }, [loadWeather]);
+  }, [coordinates, dispatch, loadWeather, locationStatus]);
 
   const value = {
     weather: weatherState.weather,

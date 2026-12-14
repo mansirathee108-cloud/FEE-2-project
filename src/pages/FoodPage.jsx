@@ -44,7 +44,7 @@ export default function Food() {
   const { restaurants, createFilteredRestaurants } = useRajpuraRestaurants();
 
   // Debounce search input (300ms)
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const debouncedSearch = useDebounce(searchQuery, 200);
 
   // Apply filters and sorting via hook utility
   const filteredRestaurants = useMemo(

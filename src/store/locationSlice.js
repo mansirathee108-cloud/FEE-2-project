@@ -92,7 +92,7 @@ export const resolveLocation = createAsyncThunk(
     }
   },
   {
-    condition: (_, { getState }) => getState().location.status === 'idle',
+    condition: (_, { getState }) => ['idle', 'failed'].includes(getState().location.status),
   },
 );
 

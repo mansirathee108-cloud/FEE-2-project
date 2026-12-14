@@ -32,7 +32,6 @@ export default function useFetch(asyncFn, deps = []) {
     execute();
   }, [execute]);
 
-  // Run on mount and when deps change
   useEffect(() => {
     mountedRef.current = true;
     execute();

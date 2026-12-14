@@ -17,13 +17,6 @@ function makeSuggestions() {
   }));
 }
 
-/**
- * Filter and sort restaurants.
- * @param {Array} restaurants - Raw restaurant list
- * @param {string} searchQuery - Lowercased search string
- * @param {string} sortBy - 'name-asc' | 'name-desc' | 'cuisine'
- * @returns {Array} Filtered and sorted restaurants
- */
 function applyFiltersAndSort(restaurants, searchQuery, sortBy) {
   const query = searchQuery.trim().toLowerCase();
 
@@ -52,7 +45,7 @@ function applyFiltersAndSort(restaurants, searchQuery, sortBy) {
 }
 
 export default function useRajpuraRestaurants() {
-  // Static suggestions - no loading, no error, no fetch
+  
   const restaurants = useMemo(makeSuggestions, []);
 
   const createFilteredRestaurants = (searchQuery = '', sortBy = 'name-asc') => {

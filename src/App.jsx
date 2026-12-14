@@ -1,17 +1,17 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import Header from '/src/modules/Header.jsx';
-import Sidebar from './modules/Sidebar.jsx';
-import Footer from './modules/Footer.jsx';
-import './App.css';
-import { getCurrentUserSync, login, logout } from './modules/auth.js';
-import { resolveLocation } from './store/locationSlice.js';
-import { WeatherProvider } from './context/WeatherContext.jsx';
-import { ToastProvider, useToast } from './context/ToastContext.jsx';
-import FormField from './components/FormField.jsx';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { validateForm } from './api/validator.js';
+import './App.css';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import FormField from './components/FormField.jsx';
+import { ToastProvider, useToast } from './context/ToastContext.jsx';
+import { WeatherProvider } from './context/WeatherContext.jsx';
+import { getCurrentUserSync, login, logout } from './modules/auth.js';
+import Footer from './modules/Footer.jsx';
+import Sidebar from './modules/Sidebar.jsx';
+import { resolveLocation } from './store/locationSlice.js';
+import Header from '/src/modules/Header.jsx';
 
 const Main = lazy(() => import('./pages/MainPage.jsx'));
 const Health = lazy(() => import('./pages/HealthPage.jsx'));
@@ -19,7 +19,6 @@ const Food = lazy(() => import('./pages/FoodPage.jsx'));
 const Education = lazy(() => import('./pages/EducationPage.jsx'));
 const Security = lazy(() => import('./pages/SecurityPage.jsx'));
 const Tourism = lazy(() => import('./pages/TourismPage.jsx'));
-const Jobs = lazy(() => import('./pages/Jobs.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 function Login({ onLogin }) {
@@ -141,7 +140,6 @@ function PageLayout({ user, onLogout }) {
         '/education': 'education',
         '/security': 'security',
         '/tourism': 'tourism',
-        '/jobs': 'jobs',
       }[pathname] || 'main';
 
     document.body.dataset.page = page;
@@ -169,7 +167,6 @@ function PageLayout({ user, onLogout }) {
               <Route path="/education" element={<Education />} />
               <Route path="/tourism" element={<Tourism />} />
               <Route path="/security" element={<Security />} />
-              <Route path="/jobs" element={<Jobs />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
