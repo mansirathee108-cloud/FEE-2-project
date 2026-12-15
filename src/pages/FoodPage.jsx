@@ -41,7 +41,7 @@ export default function Food() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
 
-  const { restaurants, createFilteredRestaurants } = useRajpuraRestaurants();
+  const { restaurants, loading: restaurantsLoading, error: restaurantsError, createFilteredRestaurants } = useRajpuraRestaurants();
 
   // Debounce search input (300ms)
   const debouncedSearch = useDebounce(searchQuery, 200);
@@ -57,7 +57,7 @@ export default function Food() {
     [filteredRestaurants]
   );
 
-  const menu = useRestaurantMenu(selectedMenuRestaurant);
+  const { items: menu, loading: menuLoading, error: menuError } = useRestaurantMenu(selectedMenuRestaurant);
 
   // Stable handlers
   const handleSearch = useCallback((e) => setSearchQuery(e.target.value), []);
@@ -179,19 +179,29 @@ export default function Food() {
                 >
                   <option value="name-asc">Name A–Z</option>
                   <option value="name-desc">Name Z–A</option>
-                  <option value="cuisine">Cuisine</option>
                 </FormField>
               </div>
             </div>
             <p className={styles.hotStatus}>
-              Showing suggested restaurants for Rajpura.
+              Showing suggested restaurants for You.
             </p>
-            {namedRestaurants.length > 0 && (
+            {restaurantsLoading && (
+              <div className={styles.hotRestaurantList}>
+                <div className={styles.loadingItem}>Loading restaurants...</div>
+              </div>
+            )}
+            {restaurantsError && (
+              <p className={styles.hotError}>Failed to load restaurants: {restaurantsError}</p>
+            )}
+            {!restaurantsLoading && !restaurantsError && namedRestaurants.length > 0 && (
               <ol className={styles.hotRestaurantList}>
                 {namedRestaurants.map((restaurant) => (
                   <RestaurantItem key={restaurant.id} restaurant={restaurant} />
                 ))}
               </ol>
+            )}
+            {!restaurantsLoading && !restaurantsError && namedRestaurants.length === 0 && (
+              <p className={styles.hotError}>No restaurants found</p>
             )}
           </div>
 
@@ -296,7 +306,15 @@ export default function Food() {
                 </FormField>
               </div>
 
-              {selectedMenuRestaurant && menu.length > 0 && (
+              {selectedMenuRestaurant && menuLoading && (
+                <div className={styles.menuLoading}>Loading menu...</div>
+              )}
+
+              {selectedMenuRestaurant && menuError && (
+                <EmptyState message={`Failed to load menu: ${menuError}`} icon="⚠️" />
+              )}
+
+              {selectedMenuRestaurant && !menuLoading && !menuError && menu.length > 0 && (
                 <div className={styles.menuGrid}>
                   {menu.map((item, index) => (
                     <article key={`${selectedMenuRestaurant}-${index}`} className={styles.menuItem}>
@@ -309,7 +327,7 @@ export default function Food() {
                 </div>
               )}
 
-              {selectedMenuRestaurant && menu.length === 0 && (
+              {selectedMenuRestaurant && !menuLoading && !menuError && menu.length === 0 && (
                 <EmptyState message="No menu items available for this restaurant." icon="🍽️" />
               )}
 

@@ -270,37 +270,37 @@ export default function Main() {
         <div className="container">
           <h2 className={styles.sectionTitle}>Quick Services</h2>
           <div className={styles.services}>
-            <Link style={{ color: 'inherit', 'text-decoration': 'none' }} to="/food#complaint">
+            <Link style={{ color: 'inherit', textDecoration: 'none' }} to="/food#complaint">
               <div className={`${styles.service} service`}>
                 <h2>🍕</h2>
                 <p>File a food complaint</p>
               </div>
             </Link>
-            <Link style={{ color: 'inherit', 'text-decoration': 'none' }} to="/health#vac">
+            <Link style={{ color: 'inherit', textDecoration: 'none' }} to="/health#vac">
               <div className={`${styles.service} service`}>
                 <h2>💉</h2>
                 <p>Book Vaccination Appointment</p>
               </div>
             </Link>
-            <Link style={{ color: 'inherit', 'text-decoration': 'none' }} to="/tourism">
+            <Link style={{ color: 'inherit', textDecoration: 'none' }} to="/tourism">
               <div className={`${styles.service} service`}>
                 <h2>🚆</h2>
                 <p>Plan Your Next Trip</p>
               </div>
             </Link>
-            <Link style={{ color: 'inherit', 'text-decoration': 'none' }} to="/education">
+            <Link style={{ color: 'inherit', textDecoration: 'none' }} to="/education">
               <div className={`${styles.service} service`}>
                 <h2>🎓</h2>
                 <p>Education</p>
               </div>
             </Link>
-            <Link style={{ color: 'inherit', 'text-decoration': 'none' }} to="/security">
+            <Link style={{ color: 'inherit', textDecoration: 'none' }} to="/security">
               <div className={`${styles.service} service`}>
                 <h2>🛡️</h2>
                 <p>Security</p>
               </div>
             </Link>
-            <Link style={{ color: 'inherit', 'text-decoration': 'none' }} to="/health">
+            <Link style={{ color: 'inherit', textDecoration: 'none' }} to="/health">
               <div className={`${styles.service} service`}>
                 <h2>🩺</h2>
                 <p>Health</p>

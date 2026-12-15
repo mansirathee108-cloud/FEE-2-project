@@ -8,7 +8,7 @@ import com.oakridge.util.TokenManager;
 
 public class AuthService {
     private final UserDao userDao = new UserDao();
-    private final TokenManager tokenManager = new TokenManager();
+    private final TokenManager tokenManager = TokenManager.getInstance();
 
     public AuthResult login(String username, String password) {
         if (username == null || username.trim().isEmpty()) {

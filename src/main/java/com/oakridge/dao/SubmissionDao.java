@@ -89,6 +89,21 @@ public class SubmissionDao implements Dao<Submission, Long> {
         return submission;
     }
 
+    public int deleteAll() {
+        String sql = "DELETE FROM city_submissions";
+        Connection c = null;
+        try {
+            c = pool.getConnection();
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                return ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error deleting all submissions", e);
+        } finally {
+            if (c != null) pool.releaseConnection(c);
+        }
+    }
+
     private Submission mapRow(ResultSet rs) throws SQLException {
         Submission s = new Submission();
         s.setId(rs.getLong("id"));

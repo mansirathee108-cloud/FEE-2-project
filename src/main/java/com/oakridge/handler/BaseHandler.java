@@ -10,7 +10,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 public abstract class BaseHandler implements com.sun.net.httpserver.HttpHandler {
-    protected final TokenManager tokenManager = new TokenManager();
+    protected final TokenManager tokenManager = TokenManager.getInstance();
 
     @Override
     public final void handle(HttpExchange ex) throws IOException {

@@ -2,6 +2,7 @@ package com.oakridge;
 
 import com.oakridge.dao.DatabasePool;
 import com.oakridge.handler.*;
+import com.oakridge.handler.RestaurantHandler;
 import com.oakridge.util.TokenManager;
 import com.sun.net.httpserver.HttpServer;
 
@@ -24,7 +25,7 @@ public class OakridgeServer {
             THREAD_POOL_SIZE, THREAD_POOL_SIZE, 0L, TimeUnit.MILLISECONDS,
             new LinkedBlockingQueue<>());
         this.databasePool = DatabasePool.getInstance();
-        this.tokenManager = new TokenManager();
+        this.tokenManager = TokenManager.getInstance();
         this.logQueue = new LogQueue();
 
         registerContexts();
@@ -36,6 +37,7 @@ public class OakridgeServer {
         server.createContext("/api/auth/logout", new AuthHandler());
         server.createContext("/api/submissions", new SubmissionHandler());
         server.createContext("/api/restaurant/feedback", new FeedbackHandler());
+        server.createContext("/api/restaurants", new RestaurantHandler());
         server.createContext("/api/health/appointment", new AppointmentHandler());
         server.createContext("/api/health/appointments", new AppointmentHandler());
         server.createContext("/api/health/upcoming", new AppointmentHandler());

@@ -48,4 +48,8 @@ public class SubmissionService {
                 .collect(Collectors.toCollection(HashSet::new));
     }
 
+    public int deleteAll() {
+        return submissionDao.deleteAll();
+    }
+
 }

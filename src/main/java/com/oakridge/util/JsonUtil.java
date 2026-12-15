@@ -24,6 +24,19 @@ public class JsonUtil {
             sb.append("]");
             return sb.toString();
         }
+        if (obj instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) obj;
+            StringBuilder sb = new StringBuilder("{");
+            boolean first = true;
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                if (!first) sb.append(",");
+                first = false;
+                sb.append("\"").append(escape(entry.getKey().toString())).append("\":");
+                sb.append(toJson(entry.getValue()));
+            }
+            sb.append("}");
+            return sb.toString();
+        }
         if (obj.getClass().isArray()) {
             StringBuilder sb = new StringBuilder("[");
             int len = java.lang.reflect.Array.getLength(obj);

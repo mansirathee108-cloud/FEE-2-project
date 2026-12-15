@@ -5,8 +5,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 
 public class TokenManager {
+    private static final TokenManager INSTANCE = new TokenManager();
     private final Map<String, Integer> tokenToUserId = new ConcurrentHashMap<>();
     private final Map<Integer, String> userIdToToken = new ConcurrentHashMap<>();
+
+    private TokenManager() {}
+
+    public static TokenManager getInstance() {
+        return INSTANCE;
+    }
 
     public String createToken(int userId) {
         String token = UUID.randomUUID().toString();

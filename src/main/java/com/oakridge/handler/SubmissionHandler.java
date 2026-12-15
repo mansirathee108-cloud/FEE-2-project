@@ -16,6 +16,8 @@ public class SubmissionHandler extends BaseHandler {
             handleCreate(ex);
         } else if ("GET".equals(method)) {
             handleGetAll(ex);
+        } else if ("DELETE".equals(method)) {
+            handleDeleteAll(ex);
         } else {
             sendError(ex, 405, "Method not allowed");
         }
@@ -54,6 +56,23 @@ public class SubmissionHandler extends BaseHandler {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("submissions", result);
+        sendResponse(ex, 200, response);
+    }
+
+    private void handleDeleteAll(HttpExchange ex) throws IOException {
+        Integer userId = getUserId(ex);
+        if (userId == null) { sendError(ex, 401, "Unauthorized"); return; }
+
+        String role = getUserRole(userId);
+        if (!"MAYOR".equals(role)) {
+            sendError(ex, 403, "Only mayor can delete all submissions");
+            return;
+        }
+
+        int deleted = submissionService.deleteAll();
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("deleted", deleted);
         sendResponse(ex, 200, response);
     }
 

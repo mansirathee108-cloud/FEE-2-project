@@ -56,7 +56,7 @@ export default function Header({ user, onLogout }) {
       <header>
         <div className="container">
           <nav>
-            <Link style={{ 'text-decoration': 'none' }} to="/" className="logo">
+            <Link style={{ textDecoration: 'none' }} to="/" className="logo">
               <img src="/Navy_blue_circle_with_tree_202607301434.jpeg" alt="Logo" />
               <h1 className="moduleWhiteText">
                 Oakridge <span>Smart City</span>

@@ -19,6 +19,7 @@ const Food = lazy(() => import('./pages/FoodPage.jsx'));
 const Education = lazy(() => import('./pages/EducationPage.jsx'));
 const Security = lazy(() => import('./pages/SecurityPage.jsx'));
 const Tourism = lazy(() => import('./pages/TourismPage.jsx'));
+const GoodbyeCruelWorld = lazy(() => import('./pages/GoodbyeCruelWorld.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 function Login({ onLogin }) {
@@ -51,7 +52,7 @@ function Login({ onLogin }) {
       // If validation passes, proceed with existing login logic
       const user = login(username, password);
       if (!user) {
-        setError('Use the username as both username and password.');
+        setError('Incorrect username or password.');
         return;
       }
       onLogin(user);
@@ -93,7 +94,7 @@ function Login({ onLogin }) {
         </button>
       </form>
       {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
-      <small>Accounts: mayor, police, restaurant, citizen (password: WorldwidePersonality1)</small>
+      <small>Accounts: mayor, police, restaurant, citizen</small>
     </main>
   );
 }
@@ -140,6 +141,7 @@ function PageLayout({ user, onLogout }) {
         '/education': 'education',
         '/security': 'security',
         '/tourism': 'tourism',
+        '/goodbyecruelworld': 'goodbyecruelworld',
       }[pathname] || 'main';
 
     document.body.dataset.page = page;
@@ -167,6 +169,7 @@ function PageLayout({ user, onLogout }) {
               <Route path="/education" element={<Education />} />
               <Route path="/tourism" element={<Tourism />} />
               <Route path="/security" element={<Security />} />
+              <Route path="/goodbyecruelworld" element={<GoodbyeCruelWorld />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
