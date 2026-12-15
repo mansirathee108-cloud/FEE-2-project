@@ -148,8 +148,11 @@ export default function Food() {
             </div>
             <h2>🍴 Local Restaurant Highlights</h2>
             <p className={styles.small}>
-              Browse restaurant listings mapped around Rajpura, along with suggested names that
-              have not been verified as local businesses.
+              Hungry? Explore restaurant listings mapped across Oakridge city and see what's
+              cooking around you. From rich, comforting dishes to bold, mouth-watering
+              flavours, there's plenty of variety to enjoy. Whether you're craving an old
+              favourite or feel like trying something new, start browsing and find your
+              next great meal.
             </p>
           </div>
 

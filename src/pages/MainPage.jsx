@@ -204,7 +204,7 @@ export default function Main() {
                 {weatherLoading && (
                   <div className={styles.weatherLoading}>
                     <Spinner variant="weather" />
-                    <p>Fetching Rajpura weather...</p>
+                    <p>Fetching current weather...</p>
                   </div>
                 )}
                 {weatherError && <ErrorMessage message={weatherError} onRetry={weatherRetry} />}
